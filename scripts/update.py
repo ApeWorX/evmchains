@@ -241,10 +241,6 @@ CHAIN_IDS = {
         "mainnet": 137,
         "amoy": 80002,
     },
-    "polygon-zkevm": {
-        "mainnet": 1101,
-        "cardona": 2442,
-    },
     "polynomial": {
         "mainnet": 8008,
         "sepolia": 80008,
