@@ -415,15 +415,18 @@ def write_chain_const(chains: dict[str, dict[str, Chain]]):
     with CHAIN_CONST_FILE.open("w") as const_file:
         const_file.write(file_str)
 
-        # Format result w/ ruff
-        if (
-            result := subprocess.run(
-                ["ruff", "format", str(CHAIN_CONST_FILE)],
-                capture_output=True,
-                check=False,
-            )
-        ).returncode != 0:
-            raise RuntimeError(result.stderr)
+    # Format result w/ ruff. This must run after the file is closed so the
+    # buffered contents are flushed to disk first; otherwise ruff sees an
+    # incomplete file and the unformatted contents get written on close.
+    # Run ruff through uv so it works even when ruff is not on PATH.
+    if (
+        result := subprocess.run(
+            ["uv", "run", "ruff", "format", str(CHAIN_CONST_FILE)],
+            capture_output=True,
+            check=False,
+        )
+    ).returncode != 0:
+        raise RuntimeError(result.stderr)
 
 
 def main():
