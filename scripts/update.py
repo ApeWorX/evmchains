@@ -166,6 +166,10 @@ CHAIN_IDS = {
         "mainnet": 63157,
         "polter": 631571,
     },
+    "hemi": {
+        "mainnet": 43111,
+        "testnet": 743111,
+    },
     "gnosis": {
         "mainnet": 100,
         "chiado": 10200,
