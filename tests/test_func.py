@@ -89,3 +89,29 @@ def test_get_rpcs_infura(env):
         assert find_rpc(rpcs, expected_rpc)
         # Ensure the alchemy endpoint was also filtered out
         assert len([rpc for rpc in rpcs if "alchemy" in rpc]) == 0
+
+
+def test_get_rpcs_multiple_env_vars(env, monkeypatch):
+    fake_chain = Chain(
+        name="Test Chain",
+        chain="TEST",
+        rpc=[
+            "https://${TEST_RPC_HOST}/v1/${TEST_RPC_KEY}",
+            "https://public.example.com",
+        ],
+        faucets=[],
+        nativeCurrency={"name": "Test", "symbol": "TST", "decimals": 18},
+        infoURL="https://example.com",
+        shortName="tst",
+        chainId=999999,
+        networkId=999999,
+    )
+    monkeypatch.setattr("evmchains.get_chain_meta", lambda eco, net: fake_chain)
+
+    with env({"TEST_RPC_HOST": "rpc.example.com", "TEST_RPC_KEY": "secret123"}):
+        rpcs = get_rpcs("test", "local")
+        assert "https://rpc.example.com/v1/secret123" in rpcs
+
+    with env({"TEST_RPC_HOST": "rpc.example.com"}, unset=["TEST_RPC_KEY"]):
+        rpcs = get_rpcs("test", "local")
+        assert rpcs == ["https://public.example.com"]

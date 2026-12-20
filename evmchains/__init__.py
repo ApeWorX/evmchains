@@ -37,13 +37,11 @@ def get_rpcs(ecosystem: str, network: str) -> list[str]:
 
     for rpc in chain.rpc:
         # Look for env var replacements in the endpoint URL
-        match = ENV_VAR_REGEX.search(rpc)
-        if match:
-            to_replace = match.group(0)
-            env_var = match.group(1)
-            # Include them only if the env var is available
-            if env_var in os.environ:
-                rpcs.append(rpc.replace(to_replace, os.environ[env_var]))
+        env_vars = ENV_VAR_REGEX.findall(rpc)
+        if env_vars:
+            # Include only if all referenced env vars are available
+            if all(env_var in os.environ for env_var in env_vars):
+                rpcs.append(ENV_VAR_REGEX.sub(lambda m: os.environ[m.group(1)], rpc))
         else:
             rpcs.append(rpc)
 
